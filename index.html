@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حصن المسلم والأذكار</title>
+<style>
+  :root {
+    --bg: #f4f7f6; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+    --primary: #0d9488; --primary-dark: #0f766e; --border: #e2e8f0;
+    --accent: #f0fdfa; --shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+  body.dark {
+    --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
+    --primary: #14b8a6; --primary-dark: #0d9488; --border: #334155;
+    --accent: #134e4a; --shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); transition: 0.3s; padding-bottom: 40px; }
+  header {
+    background: var(--primary); color: #fff; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+  }
+  header h1 { font-size: 1.2rem; }
+  .icon-btn {
+    background: rgba(255,255,255,0.2); border: none; color: #fff;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 1rem;
+  }
+  .container { max-width: 700px; margin: 20px auto; padding: 0 15px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .cat-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 12px; text-align: center; cursor: pointer;
+    box-shadow: var(--shadow); transition: transform 0.2s, border-color 0.2s;
+  }
+  .cat-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+  .cat-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+  .cat-title { font-weight: bold; font-size: 1rem; margin-bottom: 4px; }
+  .cat-count { font-size: 0.8rem; color: var(--primary); background: var(--accent); padding: 2px 8px; border-radius: 10px; display: inline-block; }
+  .zikr-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .zikr-text { font-size: 1.15rem; line-height: 1.8; margin-bottom: 10px; }
+  .zikr-note { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; border-right: 3px solid var(--primary); padding-right: 8px; }
+  .zikr-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .count-btn {
+    flex: 1; background: var(--primary); color: #fff; border: none;
+    padding: 10px; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer;
+  }
+  .count-btn.done { background: #10b981; }
+  .copy-btn {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 0.9rem;
+  }
+  .tasbih-box { text-align: center; padding: 30px 15px; background: var(--card); border-radius: 16px; border: 1px solid var(--border); }
+  .tasbih-num { font-size: 4rem; font-weight: bold; color: var(--primary); margin: 20px 0; }
+  .tasbih-circle {
+    width: 140px; height: 140px; border-radius: 50%; background: var(--primary);
+    color: #fff; border: none; font-size: 1.3rem; font-weight: bold; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(13,148,136,0.3); margin: 10px auto; display: block;
+  }
+  .tasbih-circle:active { transform: scale(0.95); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="backBtn" class="icon-btn hidden" onclick="goHome()">🔙 الرئيسية</button>
+  <h1 id="pageTitle">🕌 حصن المسلم</h1>
+  <button class="icon-btn" onclick="toggleDark()">🌓</button>
+</header>
+
+<div class="container">
+  <div id="homeView" class="grid"></div>
+  <div id="detailView" class="hidden"></div>
+</div>
+
+<script>
+const DB = [
+  { id: 'sabah', title: 'أذكار الصباح', icon: '☀️', items: [
+    { t: 'آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾', c: 1, n: 'من قالها حين يصبح أجير من الجن حتى يمسي' },
+    { t: 'سورة الإخلاص، والفلق، والناس', c: 3, n: 'تكفيه من كل شيء (ثلاث مرات)' },
+    { t: 'أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير...', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت وإليك النشور.', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت...', c: 1, n: 'سيد الاستغفار - من قالها موقناً فمات دخل الجنة' },
+    { t: 'اللهم إني أصبحت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت...', c: 4, n: 'أربع مرات - أعتقه الله من النار' },
+    { t: 'اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر.', c: 1, n: 'فقد أدى شكر يومه' },
+    { t: 'اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.', c: 3, n: 'ثلاث مرات' },
+    { t: 'اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت.', c: 3, n: 'ثلاث مرات' },
+    { t: 'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.', c: 7, n: 'كفاه الله ما أهمه (سبع مرات)' },
+    { t: 'اللهم إني أسألك العفو والعافية في الدنيا والآخرة...', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم عالم الغيب والشهادة فاطر السماوات والأرض رب كل شيء ومليكه...', c: 1, n: 'مرة واحدة' },
+    { t: 'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.', c: 3, n: 'لم يضره شيء (ثلاث مرات)' },
+    { t: 'رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.', c: 3, n: 'كان حقاً على الله أن يرضيه' },
+    { t: 'يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.', c: 1, n: 'مرة واحدة' },
+    { t: 'أصبحنا وأصبح الملك لله رب العالمين، اللهم إني أسألك خير هذا اليوم فتحه ونصره ونوره وبركته وهداه...', c: 1, n: 'مرة واحدة' },
+    { t: 'أصبحنا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد ﷺ...', c: 1, n: 'مرة واحدة' },
+    { t: 'سبحان الله وبحمده.', c: 100, n: 'حُطت خطاياه وإن كانت مثل زبد البحر' },
+    { t: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.', c: 10, n: 'عشر مرات أو مرة عند الكسل' },
+    { t: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.', c: 100, n: 'كانت له عدل عشر رقاب وكتبت له مائة حسنة' },
+    { t: 'سبحان الله وبحمده: عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.', c: 3, n: 'ثلاث مرات' },
+    { t: 'اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.', c: 1, n: 'مرة واحدة' },
+    { t: 'أستغفر الله وأتوب إليه.', c: 100, n: 'مائة مرة في اليوم' },
+    { t: 'اللهم صل وسلم على نبينا محمد.', c: 10, n: 'أدركته شفاعتي يوم القيامة' }
+  ]},
+  { id: 'masa', title: 'أذكار المساء', icon: '🌙', items: [
+    { t: 'آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾', c: 1, n: 'من قالها حين يمسي أجير من الجن حتى يصبح' },
+    { t: 'سورة الإخلاص، والفلق، والناس', c: 3, n: 'تكفيه من كل شيء (ثلاث مرات)' },
+    { t: 'أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير...', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت وإليك المصير.', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت...', c: 1, n: 'سيد الاستغفار' },
+    { t: 'اللهم إني أمسيت أشهدك وأشهد حملة عرشك وملائكتك وجميع خلقك أنك أنت الله لا إله إلا أنت...', c: 4, n: 'أربع مرات' },
+    { t: 'اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر.', c: 1, n: 'فقد أدى شكر ليلته' },
+    { t: 'اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت.', c: 3, n: 'ثلاث مرات' },
+    { t: 'اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت.', c: 3, n: 'ثلاث مرات' },
+    { t: 'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.', c: 7, n: 'كفاه الله ما أهمه (سبع مرات)' },
+    { t: 'اللهم إني أسألك العفو والعافية في الدنيا والآخرة...', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم عالم الغيب والشهادة فاطر السماوات والأرض رب كل شيء ومليكه...', c: 1, n: 'مرة واحدة' },
+    { t: 'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.', c: 3, n: 'ثلاث مرات' },
+    { t: 'رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.', c: 3, n: 'ثلاث مرات' },
+    { t: 'يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.', c: 1, n: 'مرة واحدة' },
+    { t: 'أمسينا وأمسى الملك لله رب العالمين، اللهم إني أسألك خير هذه الليلة فتحها ونصرها ونورها وبركتها وهداها...', c: 1, n: 'مرة واحدة' },
+    { t: 'أمسينا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد ﷺ...', c: 1, n: 'مرة واحدة' },
+    { t: 'سبحان الله وبحمده.', c: 100, n: 'مائة مرة' },
+    { t: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.', c: 10, n: 'عشر مرات' },
+    { t: 'أعوذ بكلمات الله التامات من شر ما خلق.', c: 3, n: 'لم يضره شيء في تلك الليلة' },
+    { t: 'سبحان الله وبحمده: عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته.', c: 3, n: 'ثلاث مرات' },
+    { t: 'اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً.', c: 1, n: 'مرة واحدة' },
+    { t: 'أستغفر الله وأتوب إليه.', c: 100, n: 'مائة مرة' },
+    { t: 'اللهم صل وسلم على نبينا محمد.', c: 10, n: 'عشر مرات' }
+  ]},
+  { id: 'nawm', title: 'أذكار النوم', icon: '🛌', items: [
+    { t: 'يجمع كفيه ثم ينفث فيهما فيقرأ: الإخلاص، والفلق، والناس، ويمسح بهما ما استطاع من جسده.', c: 3, n: 'ثلاث مرات' },
+    { t: 'آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾', c: 1, n: 'لا يزال عليك من الله حافظ ولا يقربك شيطان' },
+    { t: 'آواخر سورة البقرة: ﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ...﴾', c: 1, n: 'من قرأهما في ليلة كفتاه' },
+    { t: 'باسمك ربي وضعت جنبي، وبك أرفعه، فإن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين.', c: 1, n: 'مرة واحدة' },
+    { t: 'اللهم إنك خلقت نفسي وأنت توفاها، لك مماتها ومحياها، إن أحييتها فاحفظها، وإن أمتها فاغفر لها، اللهم إني أسألك العافية.', c: 1, n: 'مرة واحدة' },
